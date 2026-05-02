@@ -1,0 +1,579 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--or:#f37a48;--gn:#228b22;--pk:#f8dacd;--mn:#e0f4e0;--ord:#c45a28;--gnd:#165a16;--bd:#d0c8c0;--mu:#777;}
+body{font-family:sans-serif;font-size:12px}
+.hdr{background:var(--or);padding:12px 16px}
+.lzh{font-size:20px;color:#fff;font-weight:700}
+.len{font-size:11px;color:var(--pk)}
+.ptitle{background:var(--pk);border-bottom:3px solid var(--or);padding:10px 16px}
+.ptitle h1{font-size:14px;font-weight:600;color:var(--ord)}
+.ptitle p{font-size:11px;color:var(--mu);margin-top:2px}
+.cw{overflow-x:auto;padding:10px}
+table{border-collapse:collapse;min-width:980px;font-size:11px}
+thead th{background:var(--gn);color:#fff;font-size:9.5px;font-weight:600;padding:5px 3px;position:sticky;top:0;z-index:3;min-width:52px}
+thead th:first-child{background:var(--ord);min-width:40px;position:sticky;left:0;z-index:4}
+th,td{border:1px solid var(--bd);text-align:center;vertical-align:middle}
+.ic{background:var(--or);color:#fff;font-weight:700;font-size:13px;padding:5px 8px;position:sticky;left:0;z-index:2}
+tr:nth-child(even) .ic{background:var(--ord)}
+td.empty{background:#f5f5f1}
+tr:nth-child(even) td.empty{background:#eeede8}
+td.hc{background:#fff;padding:0;position:relative}
+td.hc:hover{z-index:20}
+.ci{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px;min-height:46px;cursor:default}
+.bs{font-size:11.5px;font-weight:700;color:var(--ord)}
+.ph{font-size:8px;color:var(--gn);margin-top:1px;opacity:0.6}
+.tp{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);
+    background:#fff;border:2px solid var(--or);border-radius:8px;
+    box-shadow:0 4px 18px rgba(0,0,0,0.2);z-index:100;padding:7px 6px;min-width:auto;white-space:nowrap}
+td.hc:hover .tp{display:block}
+.tpt{font-size:9px;color:var(--mu);text-align:center;margin-bottom:5px}
+.tr2{display:flex;gap:5px;justify-content:center}
+.pill{display:flex;flex-direction:column;align-items:center;background:var(--mn);
+      border:1.5px solid var(--gn);border-radius:7px;padding:5px 8px;cursor:pointer;
+      transition:all .12s;min-width:42px}
+.pill:hover{background:var(--gn)}
+.pill:hover .ps,.pill:hover .pl,.pill:hover .pch{color:#fff}
+.pill.lit{background:var(--or);border-color:var(--ord)}
+.pill.lit .ps,.pill.lit .pl,.pill.lit .pch{color:#fff}
+.ps{font-size:13px;font-weight:700;color:var(--ord);line-height:1.2}
+.pch{font-size:11px;color:var(--gnd);margin-top:1px}
+.pl{font-size:7.5px;color:var(--mu);margin-top:2px}
+.legend{display:flex;gap:14px;padding:7px 14px;background:var(--mn);border-top:2px solid var(--gn);flex-wrap:wrap}
+.li{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--gnd)}
+.ld{width:9px;height:9px;border-radius:50%}
+.ft{background:var(--gn);color:var(--mn);font-size:11px;padding:7px 14px;text-align:center}
+</style>
+
+<div class="hdr"><div class="lzh">普通话拼音表</div><div class="len">Mandarin Pinyin Chart · Mandarin Zest Edition</div></div>
+<div class="ptitle">
+  <h1>Complete Pinyin Chart — hover a cell to see &amp; hear valid tones only</h1>
+  <p>Only tones that exist in Mandarin are shown · Click any tone pill to hear it</p>
+</div>
+<div class="cw"><table id="tbl"></table></div>
+<div class="legend">
+  <div class="li"><div class="ld" style="background:var(--or)"></div>Initials 声母</div>
+  <div class="li"><div class="ld" style="background:var(--gn)"></div>Finals 韵母</div>
+  <div class="li"><div class="ld" style="background:var(--pk)"></div>Hover = valid tones only</div>
+  <div class="li"><div class="ld" style="background:var(--mn)"></div>Click pill = hear it</div>
+</div>
+<div class="ft">Mandarin Zest · Only real tones shown · Each pill uses a Chinese character for accurate TTS</div>
+
+<script>
+// Complete map: only entries that actually exist in Mandarin
+// key = syllable (no tone marks, j/q/x+ü→u) + tone number
+const CH = {
+"a1":"啊","a2":"阿","a3":"啊","a4":"啊",
+"o1":"哦","o2":"哦","o3":"哦","o4":"哦",
+"e1":"鹅","e2":"额","e3":"恶","e4":"饿",
+"er2":"耳","er3":"耳","er4":"二",
+"ai1":"哀","ai2":"癌","ai3":"矮","ai4":"爱",
+"ei1":"欸","ei4":"欸",
+"ao1":"凹","ao2":"熬","ao3":"袄","ao4":"奥",
+"ou1":"欧","ou2":"鸥","ou3":"呕","ou4":"偶",
+"an1":"安","an2":"鞍","an3":"俺","an4":"岸",
+"en1":"恩","en4":"摁",
+"ang1":"肮","ang2":"昂","ang4":"昂",
+"eng1":"鞥",
+"ba1":"巴","ba2":"拔","ba3":"把","ba4":"爸",
+"bo1":"波","bo2":"勃","bo3":"跛","bo4":"播",
+"bai1":"掰","bai2":"白","bai3":"百","bai4":"拜",
+"bei1":"杯","bei3":"北","bei4":"背",
+"bao1":"包","bao2":"雹","bao3":"宝","bao4":"报",
+"ban1":"班","ban3":"版","ban4":"半",
+"ben1":"奔","ben3":"本","ben4":"笨",
+"bang1":"帮","bang4":"棒",
+"beng1":"崩","beng4":"蹦",
+"bi1":"逼","bi2":"鼻","bi3":"笔","bi4":"必",
+"bie1":"憋","bie2":"别","bie4":"别",
+"biao1":"标","biao3":"表",
+"bian1":"边","bian3":"扁","bian4":"变",
+"bin1":"宾","bin4":"殡",
+"bing1":"冰","bing2":"病","bing3":"饼","bing4":"病",
+"bu1":"逋","bu2":"不","bu3":"补","bu4":"不",
+"pa1":"啪","pa2":"爬","pa3":"趴","pa4":"怕",
+"po1":"坡","po2":"婆","po3":"颇","po4":"破",
+"pai1":"拍","pai2":"牌","pai4":"派",
+"pao1":"抛","pao2":"袍","pao3":"跑","pao4":"炮",
+"pei2":"陪","pei4":"配",
+"pan2":"盘","pan4":"判",
+"pen1":"喷","pen2":"盆",
+"pang2":"旁","pang4":"胖",
+"peng2":"朋","peng4":"碰",
+"pi1":"批","pi2":"皮","pi3":"匹","pi4":"屁",
+"pie1":"撇","pie3":"撇",
+"piao1":"飘","piao2":"瓢","piao3":"漂","piao4":"票",
+"pian1":"偏","pian2":"便","pian4":"骗",
+"pin1":"拼","pin2":"频","pin3":"品","pin4":"聘",
+"ping2":"平","ping4":"凭",
+"pu1":"扑","pu2":"蒲","pu3":"普","pu4":"铺",
+"ma1":"妈","ma2":"麻","ma3":"马","ma4":"骂",
+"mo1":"摸","mo2":"磨","mo3":"抹","mo4":"默",
+"mai2":"埋","mai3":"买","mai4":"卖",
+"mei2":"梅","mei3":"美","mei4":"妹",
+"mao1":"猫","mao2":"毛","mao3":"卯","mao4":"帽",
+"mou2":"谋","mou3":"某",
+"man2":"蛮","man3":"满","man4":"慢",
+"men2":"门","men3":"焖",
+"mang2":"忙","mang3":"莽",
+"meng2":"萌","meng3":"猛","meng4":"梦",
+"mi1":"咪","mi2":"迷","mi3":"米","mi4":"蜜",
+"mie4":"灭",
+"miao2":"苗","miao3":"秒","miao4":"妙",
+"miu4":"谬",
+"mian2":"棉","mian3":"免","mian4":"面",
+"min2":"民","min3":"悯",
+"ming2":"明","ming3":"酩","ming4":"命",
+"mu1":"模","mu2":"模","mu3":"母","mu4":"木",
+"fa1":"发","fa2":"罚","fa3":"法","fa4":"发",
+"fo2":"佛",
+"fei1":"飞","fei2":"肥","fei3":"匪","fei4":"费",
+"fou2":"否","fou3":"否",
+"fan1":"翻","fan2":"烦","fan3":"反","fan4":"饭",
+"fen1":"分","fen2":"坟","fen3":"粉","fen4":"愤",
+"fang1":"方","fang2":"房","fang3":"仿","fang4":"放",
+"feng1":"风","feng2":"逢","feng3":"缝","feng4":"奉",
+"fu1":"夫","fu2":"福","fu3":"府","fu4":"父",
+"da1":"搭","da2":"达","da3":"打","da4":"大",
+"de2":"德","de3":"得",
+"dai1":"呆","dai4":"带",
+"dei3":"得",
+"dao1":"刀","dao2":"导","dao3":"岛","dao4":"到",
+"dou1":"都","dou3":"斗","dou4":"豆",
+"dan1":"单","dan3":"胆","dan4":"蛋",
+"dang1":"当","dang3":"党","dang4":"荡",
+"deng1":"灯","deng3":"等","deng4":"邓",
+"dong1":"冬","dong3":"懂","dong4":"动",
+"di1":"低","di2":"笛","di3":"底","di4":"地",
+"die2":"蝶","die3":"跌",
+"diao1":"雕","diao4":"钓",
+"diu1":"丢",
+"dian1":"颠","dian3":"点","dian4":"电",
+"ding1":"丁","ding3":"顶","ding4":"定",
+"du1":"都","du2":"读","du3":"赌","du4":"度",
+"duo1":"多","duo2":"夺","duo3":"躲","duo4":"剁",
+"dui4":"对",
+"duan1":"端","duan3":"短","duan4":"断",
+"dun1":"蹲","dun3":"盹","dun4":"顿",
+"ta1":"他","ta2":"塌","ta3":"塔","ta4":"踏",
+"te4":"特",
+"tai1":"胎","tai2":"台","tai3":"太","tai4":"态",
+"tao1":"掏","tao2":"逃","tao3":"讨","tao4":"套",
+"tou1":"偷","tou2":"头","tou4":"透",
+"tan1":"贪","tan2":"谈","tan3":"毯","tan4":"炭",
+"tang1":"汤","tang2":"糖","tang3":"躺","tang4":"烫",
+"teng2":"腾",
+"tong1":"通","tong2":"同","tong3":"桶","tong4":"痛",
+"ti1":"踢","ti2":"题","ti3":"体","ti4":"替",
+"tie1":"贴","tie3":"铁",
+"tiao1":"挑","tiao2":"条","tiao4":"跳",
+"tian1":"天","tian2":"田","tian3":"舔","tian4":"填",
+"ting1":"听","ting2":"停","ting3":"挺",
+"tu1":"突","tu2":"图","tu3":"土","tu4":"兔",
+"tuo1":"拖","tuo2":"驼","tuo3":"妥","tuo4":"唾",
+"tui1":"推","tui2":"颓","tui3":"腿","tui4":"退",
+"tuan2":"团",
+"tun1":"吞","tun2":"臀","tun4":"褪",
+"na2":"拿","na3":"哪","na4":"那",
+"nai3":"奶","nai4":"耐",
+"nei4":"内",
+"nao2":"挠","nao3":"脑","nao4":"闹",
+"nan2":"男","nan3":"腩","nan4":"难",
+"nen4":"嫩",
+"nang2":"囊","nang3":"馕",
+"neng2":"能",
+"nong2":"农","nong3":"弄","nong4":"弄",
+"ni1":"妮","ni2":"泥","ni3":"你","ni4":"腻",
+"nie2":"捏","nie4":"涅",
+"niao3":"鸟","niao4":"尿",
+"niu2":"牛","niu3":"扭","niu4":"拗",
+"nian2":"年","nian3":"捻","nian4":"念",
+"nin2":"您",
+"niang2":"娘","niang4":"酿",
+"ning2":"凝","ning3":"拧","ning4":"宁",
+"nu2":"奴","nu3":"努","nu4":"怒",
+"nuo2":"挪","nuo4":"诺",
+"nuan3":"暖",
+"nü3":"女","nü4":"怒",
+"nüe4":"虐",
+"la1":"拉","la2":"喇","la3":"辣","la4":"辣",
+"le4":"乐",
+"lai2":"来","lai4":"赖",
+"lei2":"雷","lei3":"垒","lei4":"累",
+"lao2":"劳","lao3":"老","lao4":"涝",
+"lou2":"楼","lou3":"搂","lou4":"漏",
+"lan2":"兰","lan3":"懒","lan4":"烂",
+"lang2":"狼","lang3":"朗","lang4":"浪",
+"leng2":"棱","leng3":"冷","leng4":"愣",
+"long2":"龙","long3":"拢",
+"li1":"哩","li2":"梨","li3":"里","li4":"力",
+"lia3":"俩",
+"lie4":"列","lie3":"咧",
+"liao2":"聊","liao3":"了","liao4":"料",
+"liu2":"留","liu3":"柳","liu4":"六",
+"lian2":"连","lian3":"脸","lian4":"练",
+"lin2":"林","lin3":"凛","lin4":"吝",
+"liang2":"粮","liang3":"两","liang4":"亮",
+"ling2":"铃","ling3":"领","ling4":"另",
+"lu2":"炉","lu3":"旅","lu4":"路",
+"luo2":"锣","luo3":"裸","luo4":"落",
+"luan2":"乱","luan4":"乱",
+"lun2":"轮","lun4":"论",
+"lü3":"旅","lü4":"绿",
+"lüe4":"略",
+"ga1":"噶","ga2":"嘎","ga4":"尬",
+"ge1":"哥","ge2":"格","ge3":"个","ge4":"个",
+"gai1":"该","gai3":"改","gai4":"盖",
+"gei3":"给",
+"gao1":"高","gao3":"稿","gao4":"告",
+"gou1":"沟","gou3":"狗","gou4":"够",
+"gan1":"干","gan3":"敢","gan4":"干",
+"gen1":"根","gen3":"跟",
+"gang1":"刚","gang3":"港","gang4":"杠",
+"geng1":"耕","geng3":"梗","geng4":"更",
+"gong1":"工","gong3":"拱","gong4":"共",
+"gu1":"姑","gu2":"骨","gu3":"鼓","gu4":"故",
+"gua1":"瓜","gua3":"寡","gua4":"挂",
+"guo2":"国","guo3":"果","guo4":"过",
+"guai1":"乖","guai3":"拐","guai4":"怪",
+"gui1":"归","gui3":"鬼","gui4":"贵",
+"guan1":"关","guan3":"管","guan4":"惯",
+"gun3":"滚","gun4":"棍",
+"guang1":"光","guang3":"广","guang4":"逛",
+"ka1":"咔","ka3":"卡","ka4":"咔",
+"ke1":"科","ke2":"咳","ke3":"可","ke4":"课",
+"kai1":"开","kai3":"凯","kai4":"慨",
+"kao3":"考","kao4":"靠",
+"kou3":"口","kou4":"扣",
+"kan1":"刊","kan3":"砍","kan4":"看",
+"ken3":"肯",
+"kang1":"康","kang2":"扛","kang4":"抗",
+"keng1":"坑",
+"kong1":"空","kong3":"孔","kong4":"控",
+"ku1":"哭","ku3":"苦","ku4":"裤",
+"kua1":"夸","kua3":"垮","kua4":"跨",
+"kuo4":"扩",
+"kuai4":"快",
+"kui1":"亏","kui2":"葵","kui4":"愧",
+"kuan1":"宽","kuan3":"款",
+"kun1":"昆","kun3":"捆","kun4":"困",
+"kuang1":"筐","kuang2":"狂","kuang4":"况",
+"ha1":"哈","ha2":"蛤","ha3":"哈",
+"he1":"喝","he2":"和","he3":"和","he4":"贺",
+"hai2":"还","hai3":"海","hai4":"害",
+"hei1":"嘿",
+"hao2":"毫","hao3":"好","hao4":"号",
+"hou2":"猴","hou3":"吼","hou4":"后",
+"han2":"含","han3":"喊","han4":"汉",
+"hen2":"痕","hen3":"很","hen4":"恨",
+"hang2":"行",
+"heng2":"恒","heng3":"哼","heng4":"横",
+"hong2":"红","hong3":"哄","hong4":"哄",
+"hu1":"呼","hu2":"湖","hu3":"虎","hu4":"护",
+"hua1":"花","hua2":"滑","hua4":"画",
+"huo2":"活","huo3":"火","huo4":"货",
+"huai2":"怀","huai4":"坏",
+"hui2":"回","hui3":"毁","hui4":"会",
+"huan1":"欢","huan2":"还","huan4":"换",
+"hun2":"魂","hun3":"混","hun4":"混",
+"huang2":"黄","huang3":"谎","huang4":"晃",
+"ji1":"机","ji2":"及","ji3":"几","ji4":"记",
+"jia1":"家","jia3":"假","jia4":"价",
+"jie1":"街","jie2":"节","jie3":"姐","jie4":"借",
+"jiao1":"交","jiao3":"脚","jiao4":"叫",
+"jiu1":"究","jiu3":"九","jiu4":"就",
+"jian1":"间","jian3":"减","jian4":"见",
+"jin1":"今","jin3":"紧","jin4":"进",
+"jiang1":"江","jiang3":"讲","jiang4":"降",
+"jing1":"京","jing3":"井","jing4":"静",
+"jiong3":"炯",
+"ju1":"居","ju2":"局","ju3":"举","ju4":"句",
+"jue2":"绝","jue4":"觉",
+"juan1":"捐","juan3":"卷","juan4":"卷",
+"jun1":"军","jun4":"俊",
+"qi1":"期","qi2":"其","qi3":"起","qi4":"气",
+"qia3":"恰",
+"qie1":"切","qie3":"且","qie4":"窃",
+"qiao2":"桥","qiao3":"巧","qiao4":"俏",
+"qiu1":"秋","qiu2":"球",
+"qian1":"千","qian2":"前","qian3":"浅","qian4":"欠",
+"qin1":"亲","qin2":"琴","qin3":"寝","qin4":"沁",
+"qiang1":"枪","qiang2":"强","qiang3":"抢","qiang4":"呛",
+"qing1":"清","qing2":"情","qing3":"请","qing4":"庆",
+"qiong2":"穷",
+"qu1":"区","qu2":"渠","qu3":"取","qu4":"去",
+"que1":"缺","que2":"瘸","que4":"确",
+"quan1":"圈","quan2":"全","quan3":"犬","quan4":"劝",
+"qun2":"群",
+"xi1":"西","xi2":"习","xi3":"喜","xi4":"系",
+"xia1":"虾","xia2":"峡","xia4":"下",
+"xie1":"歇","xie2":"鞋","xie3":"写","xie4":"谢",
+"xiao1":"消","xiao3":"小","xiao4":"笑",
+"xiu1":"修","xiu3":"朽","xiu4":"绣",
+"xian1":"先","xian2":"咸","xian3":"险","xian4":"现",
+"xin1":"心","xin4":"信",
+"xiang1":"香","xiang3":"响","xiang4":"向",
+"xing1":"星","xing2":"行","xing3":"醒","xing4":"性",
+"xiong2":"熊",
+"xu1":"须","xu2":"徐","xu3":"许","xu4":"续",
+"xue2":"学","xue3":"雪","xue4":"血",
+"xuan1":"宣","xuan2":"旋","xuan3":"选","xuan4":"炫",
+"xun2":"寻","xun4":"训",
+"zhi1":"知","zhi2":"直","zhi3":"纸","zhi4":"至",
+"zha1":"扎","zha2":"炸","zha3":"眨","zha4":"炸",
+"zhe1":"遮","zhe2":"折","zhe3":"者","zhe4":"这",
+"zhai1":"摘","zhai4":"债",
+"zhao1":"朝","zhao2":"着","zhao3":"找","zhao4":"照",
+"zhou1":"周","zhou2":"轴","zhou3":"肘","zhou4":"咒",
+"zhan1":"沾","zhan3":"展","zhan4":"战",
+"zhen1":"真","zhen3":"枕","zhen4":"振",
+"zhang1":"张","zhang3":"长","zhang4":"账",
+"zheng1":"征","zheng3":"整","zheng4":"正",
+"zhong1":"中","zhong3":"种","zhong4":"重",
+"zhu1":"猪","zhu2":"竹","zhu3":"主","zhu4":"住",
+"zhua1":"抓","zhua4":"爪",
+"zhuo1":"桌","zhuo2":"着","zhuo4":"卓",
+"zhui1":"追","zhui4":"坠",
+"zhuan1":"专","zhuan3":"转","zhuan4":"赚",
+"zhun3":"准",
+"zhuang1":"装","zhuang4":"撞",
+"chi1":"吃","chi2":"迟","chi3":"耻","chi4":"赤",
+"cha1":"插","cha2":"茶","cha3":"岔","cha4":"差",
+"che1":"车","che3":"扯","che4":"彻",
+"chai1":"拆","chai2":"柴",
+"chao1":"抄","chao2":"朝","chao3":"吵",
+"chou1":"抽","chou2":"愁","chou3":"丑","chou4":"臭",
+"chan1":"搀","chan2":"缠","chan3":"产","chan4":"颤",
+"chen2":"陈","chen3":"碜","chen4":"衬",
+"chang1":"昌","chang2":"长","chang3":"厂","chang4":"唱",
+"cheng1":"撑","cheng2":"成","cheng3":"逞","cheng4":"称",
+"chong1":"冲","chong2":"虫","chong3":"宠","chong4":"冲",
+"chu1":"出","chu2":"除","chu3":"处","chu4":"处",
+"chuo1":"戳","chuo4":"龊",
+"chui1":"吹","chui2":"垂",
+"chuan1":"穿","chuan2":"船","chuan3":"喘","chuan4":"串",
+"chun1":"春","chun2":"纯","chun3":"蠢",
+"chuang1":"窗","chuang2":"床","chuang3":"闯","chuang4":"创",
+"shi1":"诗","shi2":"十","shi3":"史","shi4":"是",
+"sha1":"杀","sha3":"傻","sha4":"厦",
+"she2":"蛇","she3":"舍","she4":"社",
+"shai1":"筛","shai4":"晒",
+"shao1":"烧","shao2":"勺","shao3":"少","shao4":"哨",
+"shou3":"手","shou4":"受",
+"shan1":"山","shan3":"闪","shan4":"善",
+"shen1":"身","shen2":"什","shen3":"审","shen4":"肾",
+"shang1":"商","shang3":"赏","shang4":"上",
+"sheng1":"生","sheng3":"省","sheng4":"盛",
+"shu1":"书","shu2":"熟","shu3":"鼠","shu4":"树",
+"shuo1":"说","shuo4":"铄",
+"shuai1":"摔","shuai3":"甩","shuai4":"帅",
+"shui3":"水","shui4":"睡",
+"shuan1":"拴","shuan4":"涮",
+"shun4":"顺",
+"shuang1":"双","shuang3":"爽",
+"ri4":"日","ri2":"日",
+"za1":"扎","za2":"杂","za3":"咱","za4":"砸",
+"ze2":"则","ze4":"择",
+"zai1":"栽","zai3":"宰","zai4":"在",
+"zao1":"糟","zao2":"凿","zao3":"早","zao4":"造",
+"zou3":"走","zou4":"奏",
+"zan1":"咱","zan2":"咱","zan3":"攒","zan4":"赞",
+"zen3":"怎",
+"zang1":"脏","zang4":"葬",
+"zeng1":"增","zeng4":"赠",
+"zong1":"宗","zong3":"总","zong4":"纵",
+"zu1":"租","zu2":"族","zu3":"祖","zu4":"阻",
+"zuo1":"作","zuo2":"昨","zuo3":"左","zuo4":"坐",
+"zui3":"嘴","zui4":"最",
+"zuan1":"钻","zuan4":"钻",
+"zun1":"尊",
+"ca1":"擦","ca2":"嚓","ca4":"礤",
+"ce4":"侧",
+"cai1":"猜","cai2":"才","cai3":"彩","cai4":"菜",
+"cao2":"曹","cao3":"草",
+"cou4":"凑",
+"can1":"餐","can2":"残","can3":"惨","can4":"灿",
+"cang1":"仓","cang2":"藏",
+"ceng2":"层","ceng4":"蹭",
+"cong1":"聪","cong2":"从","cong4":"从",
+"cu1":"粗","cu4":"醋",
+"cuo1":"搓","cuo2":"矬","cuo4":"错",
+"cui1":"催","cui2":"摧","cui4":"脆",
+"cuan1":"撺","cuan4":"窜",
+"cun1":"村","cun2":"存","cun4":"寸",
+"sa1":"撒","sa3":"撒","sa4":"飒",
+"se4":"色",
+"sai1":"腮","sai4":"赛",
+"sao1":"骚","sao3":"扫","sao4":"嫂",
+"sou1":"搜","sou3":"嗾","sou4":"嗽",
+"san1":"三","san3":"伞","san4":"散",
+"sen1":"森",
+"sang1":"桑","sang3":"嗓","sang4":"丧",
+"seng1":"僧",
+"song1":"松","song3":"竦","song4":"送",
+"su1":"苏","su2":"俗","su3":"塑","su4":"素",
+"suo1":"缩","suo3":"所","suo4":"锁",
+"sui1":"虽","sui2":"随","sui3":"髓","sui4":"岁",
+"suan1":"酸","suan3":"蒜","suan4":"算",
+"sun1":"孙","sun3":"损","sun4":"笋",
+"yi1":"一","yi2":"宜","yi3":"已","yi4":"义",
+"ya1":"压","ya2":"牙","ya3":"哑","ya4":"亚",
+"yo1":"哟",
+"ye1":"爷","ye2":"爷","ye3":"也","ye4":"夜",
+"yao1":"腰","yao2":"摇","yao3":"咬","yao4":"要",
+"you1":"忧","you2":"由","you3":"有","you4":"又",
+"yan1":"烟","yan2":"言","yan3":"眼","yan4":"燕",
+"yin1":"音","yin2":"银","yin3":"引","yin4":"印",
+"yang1":"央","yang2":"阳","yang3":"养","yang4":"样",
+"ying1":"英","ying2":"赢","ying3":"影","ying4":"硬",
+"yong1":"拥","yong2":"用","yong3":"勇","yong4":"用",
+"wu1":"乌","wu2":"无","wu3":"五","wu4":"雾",
+"wa1":"挖","wa2":"娃","wa3":"瓦","wa4":"袜",
+"wo1":"窝","wo3":"我","wo4":"卧",
+"wei1":"威","wei2":"为","wei3":"尾","wei4":"位",
+"wai1":"歪","wai4":"外",
+"wan1":"弯","wan2":"完","wan3":"晚","wan4":"万",
+"wen2":"文","wen3":"稳","wen4":"问",
+"wang1":"汪","wang2":"王","wang3":"往","wang4":"望",
+"weng1":"翁","weng4":"瓮",
+"yu1":"迂","yu2":"鱼","yu3":"雨","yu4":"玉",
+"yuan1":"冤","yuan2":"元","yuan3":"远","yuan4":"院",
+"yun1":"晕","yun2":"云","yun3":"允","yun4":"运",
+"yue1":"约","yue4":"月",
+};
+
+const finals =['a','o','e','er','ai','ei','ao','ou','an','en','ang','eng','ong','i','ia','ie','iao','iu','ian','in','iang','ing','iong','u','ua','uo','uai','ui','uan','un','uang','ü','üe','üan','ün'];
+const initials=['(none)','b','p','m','f','d','t','n','l','g','k','h','j','q','x','zh','ch','sh','r','z','c','s','y','w'];
+const valid={
+'(none)':new Set(['a','o','e','er','ai','ei','ao','ou','an','en','ang','eng','i','ia','ie','iao','iu','ian','in','iang','ing','iong','u','ua','uo','uai','ui','uan','un','uang','ü','üe','üan','ün']),
+b:new Set(['a','o','ai','ei','ao','an','en','ang','eng','i','ie','iao','ian','in','ing','u']),
+p:new Set(['a','o','ai','ei','ao','ou','an','en','ang','eng','i','ie','iao','ian','in','ing','u']),
+m:new Set(['a','o','e','ai','ei','ao','ou','an','en','ang','eng','i','ie','iao','iu','ian','in','ing','u']),
+f:new Set(['a','o','ei','ou','an','en','ang','eng','u']),
+d:new Set(['a','o','e','ai','ei','ao','ou','an','eng','ang','ong','i','ie','iao','iu','ian','ing','u','ua','uo','ui','uan','un']),
+t:new Set(['a','o','e','ai','ao','ou','an','eng','ang','ong','i','ie','iao','ian','ing','u','uo','ui','uan','un']),
+n:new Set(['a','o','e','ai','ei','ao','ou','an','en','ang','eng','ong','i','ie','iao','iu','ian','in','iang','ing','u','uo','uan','un','ü','üe']),
+l:new Set(['a','o','e','ai','ei','ao','ou','an','en','ang','eng','ong','i','ia','ie','iao','iu','ian','in','iang','ing','iong','u','ua','uo','uan','un','ü','üe']),
+g:new Set(['a','o','e','ai','ei','ao','ou','an','en','ang','eng','ong','u','ua','uo','uai','ui','uan','un','uang']),
+k:new Set(['a','o','e','ai','ei','ao','ou','an','en','ang','eng','ong','u','ua','uo','uai','ui','uan','un','uang']),
+h:new Set(['a','o','e','ai','ei','ao','ou','an','en','ang','eng','ong','u','ua','uo','uai','ui','uan','un','uang']),
+j:new Set(['i','ia','ie','iao','iu','ian','in','iang','ing','iong','ü','üe','üan','ün']),
+q:new Set(['i','ia','ie','iao','iu','ian','in','iang','ing','iong','ü','üe','üan','ün']),
+x:new Set(['i','ia','ie','iao','iu','ian','in','iang','ing','iong','ü','üe','üan','ün']),
+zh:new Set(['a','o','e','ai','ei','ao','ou','an','en','ang','eng','ong','i','u','ua','uo','uai','ui','uan','un','uang']),
+ch:new Set(['a','o','e','ai','ao','ou','an','en','ang','eng','ong','i','u','ua','uo','uai','ui','uan','un','uang']),
+sh:new Set(['a','o','e','ai','ei','ao','ou','an','en','ang','eng','i','u','ua','uo','uai','ui','uan','un','uang']),
+r:new Set(['o','e','ao','ou','an','en','ang','eng','ong','i','u','uo','ui','uan','un']),
+z:new Set(['a','o','e','ai','ei','ao','ou','an','en','ang','eng','ong','i','u','ua','uo','ui','uan','un']),
+c:new Set(['a','o','e','ai','ao','ou','an','en','ang','eng','ong','i','u','uo','ui','uan','un']),
+s:new Set(['a','o','e','ai','ao','ou','an','en','ang','eng','ong','i','u','uo','ui','uan','un']),
+y:new Set(['a','o','e','ao','ou','an','ang','i','ia','ie','iao','iu','ian','in','iang','ing','iong','u','ü','üe','üan','ün']),
+w:new Set(['a','o','ai','ei','an','en','ang','eng','u','ua','uo','uai','ui','uan','un','uang']),
+};
+
+const marks={a:['ā','á','ǎ','à'],o:['ō','ó','ǒ','ò'],e:['ē','é','ě','è'],i:['ī','í','ǐ','ì'],u:['ū','ú','ǔ','ù'],ü:['ǖ','ǘ','ǚ','ǜ']};
+const toneLabels=['1st ˉ','2nd ˊ','3rd ˇ','4th ˋ'];
+
+function toneVowel(fin){
+  for(const v of ['a','o','e']) if(fin.includes(v)) return v;
+  for(const v of ['ü','u','i']) if(fin.includes(v)) return v;
+  return null;
+}
+function applyTone(syl,fin,n){
+  const v=toneVowel(fin); if(!v||!marks[v]) return syl;
+  return syl.replace(v,marks[v][n-1]);
+}
+function baseSyl(ini,fin){ return ini==='(none)'?fin:ini+fin; }
+
+// Build CH lookup key
+function lookupKey(ini,fin,tone){
+  let f=fin, i=ini==='(none)'?'':ini;
+  // j/q/x + ü → u
+  if(['j','q','x'].includes(i)) f=f.replace('ü','u');
+  const syl=i+f;
+  // standalone finals: i→yi, u→wu, ü→yu
+  if(i===''){
+    if(f==='i') return 'yi'+tone;
+    if(f.startsWith('i')&&f!=='i') return 'y'+f+tone;
+    if(f==='u') return 'wu'+tone;
+    if(f.startsWith('u')&&f!=='u') return 'w'+f.slice(1)+tone;
+    if(f==='ü') return 'yu'+tone;
+    if(f.startsWith('ü')) return 'y'+f.replace('ü','u')+tone;
+    return f+tone;
+  }
+  return syl.replace('ü','u')+tone;
+}
+
+function getChar(ini,fin,tone){ return CH[lookupKey(ini,fin,tone)]||null; }
+
+// Web Speech
+let zhVoice=null;
+function loadVoices(){
+  const vs=speechSynthesis.getVoices();
+  zhVoice=vs.find(v=>v.lang==='zh-CN'&&v.localService)||vs.find(v=>v.lang==='zh-CN')||vs.find(v=>v.lang.startsWith('zh'))||null;
+}
+speechSynthesis.onvoiceschanged=loadVoices; loadVoices();
+
+function speak(ch){
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(ch);
+  u.lang='zh-CN'; u.rate=0.75;
+  if(zhVoice) u.voice=zhVoice;
+  speechSynthesis.speak(u);
+}
+
+// Build table
+const tbl=document.getElementById('tbl');
+let h='<thead><tr><th>声母＼韵母</th>';
+for(const f of finals) h+=`<th>${f}</th>`;
+h+='</tr></thead><tbody>';
+
+for(const ini of initials){
+  h+=`<tr><td class="ic">${ini==='(none)'?'—':ini}</td>`;
+  for(const fin of finals){
+    if(valid[ini]&&valid[ini].has(fin)){
+      const base=baseSyl(ini,fin);
+      // Only build pills for tones that have a character in CH
+      let pills='';
+      let count=0;
+      for(let t=1;t<=4;t++){
+        const ch=getChar(ini,fin,t);
+        if(!ch) continue;
+        const toned=applyTone(base,fin,t);
+        pills+=`<div class="pill" data-ch="${ch}">
+          <span class="ps">${toned}</span>
+          <span class="pch">${ch}</span>
+          <span class="pl">${toneLabels[t-1]}</span>
+        </div>`;
+        count++;
+      }
+      if(count===0){
+        h+=`<td class="hc"><div class="ci"><span class="bs">${base}</span></div></td>`;
+      } else {
+        h+=`<td class="hc">
+          <div class="ci"><span class="bs">${base}</span><span class="ph">hover ▸</span></div>
+          <div class="tp">
+            <div class="tpt">${base}</div>
+            <div class="tr2">${pills}</div>
+          </div>
+        </td>`;
+      }
+    } else {
+      h+=`<td class="empty"></td>`;
+    }
+  }
+  h+='</tr>';
+}
+h+='</tbody>';
+tbl.innerHTML=h;
+
+tbl.addEventListener('click',e=>{
+  const pill=e.target.closest('.pill');
+  if(!pill) return;
+  e.stopPropagation();
+  document.querySelectorAll('.pill.lit').forEach(p=>p.classList.remove('lit'));
+  pill.classList.add('lit');
+  setTimeout(()=>pill.classList.remove('lit'),900);
+  speak(pill.dataset.ch);
+});
+</script>
